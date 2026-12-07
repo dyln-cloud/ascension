@@ -12,8 +12,16 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icon-192.png">
   <style>
+    @font-face{
+      font-family:"Germania One";
+      src:url("fonts/GermaniaOne-Regular.ttf") format("truetype");
+      font-style:normal;
+      font-weight:400;
+      font-display:swap;
+    }
     :root{
       color-scheme:dark;
+      --display-font:"Germania One",Georgia,serif;
       --bg:#08080b;
       --bg2:#0f0f15;
       --panel:#15151d;
@@ -66,7 +74,15 @@
     .node.mastered{border-color:var(--chrome-light);color:#ecf7ff;background:radial-gradient(circle at 30% 25%,#233b55 0,#182637 65%,#0d0d11 100%);box-shadow:0 0 16px rgba(143,195,241,.22), inset 0 0 0 4px #324f6d}
     .node.selected{outline:2px solid var(--chrome-light);outline-offset:3px}
     .tag{display:inline-block;color:var(--chrome-light);font-weight:800;letter-spacing:1px;font-size:12px;margin-bottom:4px}
-    h2,h3{margin:6px 0 10px}
+    h2,h3,#maptitle,.node strong,.quest strong,.branches button,.tabs button{
+      font-family:var(--display-font);
+      font-weight:400;
+    }
+    h2,h3{margin:6px 0 10px;line-height:1.12}
+    h2{font-size:28px}
+    h3,#maptitle,.quest strong{font-size:20px}
+    .tabs button{font-size:18px}
+    .branches button,.node strong{font-size:15px;line-height:1.15}
     p{line-height:1.5}
     textarea{width:100%;min-height:90px;background:#0e0f14;color:#fff;border:1px solid #373748;border-radius:12px;padding:10px;font:inherit}
     .foot{font-size:12px;color:var(--muted);line-height:1.45}

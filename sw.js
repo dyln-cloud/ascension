@@ -1,5 +1,5 @@
-const CACHE = 'ascend-v2-rep-counter';
-const ASSETS = ['./','./index.html','./app.js','./movement.js','./camera.js','./account.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./ascend-chrome-transparent.png'];
+const CACHE = 'ascend-v2-germania';
+const ASSETS = ['./','./index.html','./app.js','./movement.js','./camera.js','./account.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./ascend-chrome-transparent.png','./fonts/GermaniaOne-Regular.ttf'];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting()));

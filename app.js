@@ -362,7 +362,7 @@ const dailyQuestPool = [
   ['ankle', 'Ankle mobility', 'Do 10 slow knee-to-wall ankle rocks per side with your heel down.'],
   ['hip', 'Hip switches', 'Do 10 slow seated 90/90 hip switches through a comfortable range.'],
   ['shoulder', 'Wall slides', 'Do 2 sets of 8 wall slides through a comfortable shoulder range.'],
-  ['walk', 'Recovery walk', 'Take a 10-minute easy walk.']
+  ['walk', 'Recovery march', 'March in place at an easy pace for 60 seconds.']
 ];
 
 function questsForDay(day){
@@ -401,15 +401,20 @@ function renderQuests(){
     const claim = document.createElement('button');
     claim.className = 'cta';
     claim.disabled = state.quests.includes(key);
-    claim.textContent = claim.disabled ? 'Completed' : 'Complete quest · +15 XP';
+    claim.textContent = claim.disabled ? 'Completed' : 'Record quest · +15 XP';
     claim.onclick = () => {
       if(today() !== day || state.quests.includes(key)){
         renderQuests();
         return;
       }
-      state.quests.push(key);
-      persist();
-      render(false);
+      const owner = activeSaveKey;
+      sessionCamera.open({id: 'quest:' + id, name: title, goal: task}, owner, () => {
+        if(activeSaveKey !== owner || today() !== day || state.quests.includes(key)) return false;
+        state.quests.push(key);
+        persist();
+        render(false);
+        return true;
+      });
     };
     card.append(name, instructions, claim);
     wrap.appendChild(card);
@@ -427,30 +432,6 @@ function wireTabs(){
 }
 
 function wireProfile(){
-  $('export').onclick = ()=>{
-    $('backup').value = JSON.stringify(state);
-    $('message').textContent = 'Backup generated.';
-  };
-  $('copy').onclick = async ()=>{
-    $('backup').value = JSON.stringify(state);
-    try{
-      await navigator.clipboard.writeText($('backup').value);
-      $('message').textContent = 'Backup copied.';
-    }catch(e){
-      $('backup').select();
-      $('message').textContent = 'Select and copy the backup manually.';
-    }
-  };
-  $('restore').onclick = ()=>{
-    try{
-      state = validate(JSON.parse($('backup').value));
-      persist();
-      $('message').textContent = 'Backup restored.';
-      render(false);
-    }catch(e){
-      $('message').textContent = 'That backup code is invalid.';
-    }
-  };
   $('reset').onclick = ()=>{
     if(confirm('Reset all progress?')){
       state = blankState();
@@ -470,19 +451,29 @@ function registerSW(){
 
 function showInstallPromptOnce(){
   const dialog = $('installDialog');
-  if(!/iPhone/i.test(navigator.userAgent) || navigator.standalone ||
-      matchMedia('(display-mode: standalone)').matches || typeof dialog.showModal !== 'function') return;
+  if(navigator.standalone || matchMedia('(display-mode: standalone)').matches ||
+      typeof dialog.showModal !== 'function') return;
 
-  const key = 'ascend-install-prompt-shown';
-  try{
-    if(localStorage.getItem(key)) return;
-    // Record the impression before showing so reloads and dismissals cannot repeat it.
-    localStorage.setItem(key, '1');
-  }catch{
-    // Skip the prompt if the browser cannot remember that it was shown.
-    return;
-  }
-  dialog.showModal();
+  const help = $('installHelp');
+  help.hidden = false;
+  help.onclick = () => dialog.showModal();
+
+  const appleMobile = /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+    (/Macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  if(!appleMobile) return;
+
+  const key = 'ascend-install-prompt-v2-shown';
+  // Let the browser paint the app before presenting the one-time instructions.
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    if(dialog.open || $('cameraDialog').open) return;
+    try{
+      if(localStorage.getItem(key)) return;
+      localStorage.setItem(key, '1');
+    }catch{
+      return;
+    }
+    dialog.showModal();
+  }));
 }
 
 function render(reset=true){
@@ -496,7 +487,6 @@ function render(reset=true){
 function switchPlayer(userId, initialProgress){
   activeSaveKey = userId ? SAVE_KEY + ':' + userId : SAVE_KEY;
   state = initialProgress ? validate(initialProgress) : load();
-  $('backup').value = '';
   $('message').textContent = '';
   persist();
   render(true);

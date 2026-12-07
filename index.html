@@ -141,7 +141,7 @@
     <section id="sessions" hidden>
       <div class="panel">
         <h2>Session log</h2>
-        <p class="foot">Video clips are stored on this device. They aren’t included in cloud saves or backup codes.</p>
+        <p class="foot">Video clips are stored on this device. They aren’t uploaded with cloud saves.</p>
         <div id="sessionLog" class="list"></div>
       </div>
     </section>
@@ -168,12 +168,9 @@
       <div class="panel">
         <h2>Your profile</h2>
         <p id="record"></p>
-        <div class="pill" id="storageState" role="status" hidden>Saving blocked. Generate a backup to keep your progress.</div>
-        <textarea id="backup" aria-label="Backup code" placeholder="Your save code will appear here"></textarea>
+        <div class="pill" id="storageState" role="status" hidden>Local saving is blocked. Sign in and save to cloud to keep your progress.</div>
         <div class="save-actions">
-          <button id="export" class="ghost">Generate backup</button>
-          <button id="copy" class="ghost">Copy backup</button>
-          <button id="restore" class="cta">Restore backup</button>
+          <button id="installHelp" class="ghost" hidden>Add to Home Screen</button>
           <button id="reset" class="ghost">Reset progress</button>
         </div>
         <p id="message" class="small muted"></p>
@@ -195,11 +192,12 @@
   </dialog>
   <dialog id="installDialog" class="install-dialog" aria-labelledby="installTitle" aria-describedby="installSteps">
     <h2 id="installTitle">Add ASCEND to your Home Screen</h2>
-    <p id="installSteps">In Safari, tap <strong>Share</strong>, choose <strong>Add to Home Screen</strong>, then tap <strong>Add</strong>.</p>
+    <p id="installSteps">Open ASCEND in Safari on your iPhone. Tap <strong>Share</strong>, choose <strong>Add to Home Screen</strong>, then tap <strong>Add</strong>.</p>
     <form method="dialog">
       <button class="cta" autofocus>Got it</button>
     </form>
   </dialog>
+  <script src="movement.js"></script>
   <script src="camera.js"></script>
   <script src="app.js"></script>
   <script src="account.js"></script>

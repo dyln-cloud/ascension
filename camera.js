@@ -6,8 +6,7 @@ const sessionCamera = (() => {
   const start = element('cameraStart');
   const stop = element('cameraStop');
   const log = element('sessionLog');
-  const tracked = {pushup: 15, squat: 25, plank: 60};
-  const maxSeconds = 120;
+  const maxSeconds = 150;
   let current;
   let landmarker;
   let database;
@@ -64,61 +63,6 @@ const sessionCamera = (() => {
     return landmarker;
   }
 
-  function angle(a, b, c) {
-    const u = [a.x - b.x, a.y - b.y];
-    const v = [c.x - b.x, c.y - b.y];
-    const scale = Math.hypot(...u) * Math.hypot(...v);
-    if (!scale) return NaN;
-    const cosine = (u[0] * v[0] + u[1] * v[1]) / scale;
-    return Math.acos(Math.max(-1, Math.min(1, cosine))) * 180 / Math.PI;
-  }
-
-  function sample(set, result, now, aspect) {
-    const pose = result.landmarks?.[0];
-    const sides = [[11,13,15,23,25,27],[12,14,16,24,26,28]];
-    const indices = set.node.id === 'pushup' ? [0,1,2,3,5] : set.node.id === 'squat' ? [0,3,4,5] : [0,1,3,5];
-    const side = pose && sides.map(ids => ids.map(i => pose[i]))
-      .filter(points => indices.every(i => points[i]?.visibility >= 0.6))
-      .sort((a,b) => indices.reduce((sum,i) => sum + b[i].visibility - a[i].visibility, 0))[0];
-    if (!side) {
-      set.phase = '';
-      set.holdStart = null;
-      return 'Step back until your full body is visible.';
-    }
-    const [shoulder, elbow, wrist, hip, knee, ankle] = side.map(point => ({x: point.x * aspect, y: point.y}));
-    const horizontal = Math.abs(shoulder.x - ankle.x) > 1.4 * Math.abs(shoulder.y - ankle.y);
-    const straight = angle(shoulder, hip, ankle) >= 155;
-    if (set.node.id === 'plank') {
-      const supported = verticalUnder(shoulder, elbow) && elbow.y > shoulder.y;
-      if (straight && horizontal && supported) {
-        if (set.holdStart === null) set.holdStart = now;
-        set.score = Math.max(set.score, Math.floor((now - set.holdStart) / 1000));
-        return 'Current hold: ' + Math.floor((now - set.holdStart) / 1000) + ' s';
-      }
-      set.holdStart = null;
-      return 'Set up side-on with elbows below your shoulders and your body straight.';
-    }
-    const push = set.node.id === 'pushup';
-    if (push && (!horizontal || !straight)) {
-      set.phase = '';
-      return 'Show a straight body from the side.';
-    }
-    const bend = push ? angle(shoulder, elbow, wrist) : angle(hip, knee, ankle);
-    const up = push ? bend >= 155 : bend >= 160 && hip.y < knee.y;
-    const down = push ? bend <= 100 : bend <= 110 && hip.y < ankle.y && hip.y >= knee.y - 0.09;
-    if (up) {
-      if (set.phase === 'down') set.score++;
-      set.phase = 'up';
-    } else if (down && set.phase === 'up') {
-      set.phase = 'down';
-    }
-    return 'Move through each rep at a controlled pace.';
-  }
-
-  function verticalUnder(top, bottom) {
-    return Math.abs(top.x - bottom.x) < 0.10;
-  }
-
   function release(set) {
     cancelAnimationFrame(set.frame);
     clearTimeout(set.timer);
@@ -138,7 +82,8 @@ const sessionCamera = (() => {
 
   async function open(node, owner, credit) {
     if (current) return;
-    const set = {node, owner, credit, target: tracked[node.id], score: 0, phase: '', holdStart: null};
+    const movement = movementTracking.create(node.id);
+    const set = {node, owner, credit, movement, target: movement.target, score: 0};
     current = set;
     start.disabled = true;
     start.hidden = false;
@@ -180,7 +125,7 @@ const sessionCamera = (() => {
       if (current !== set) return;
       start.disabled = false;
       status.textContent = set.target
-        ? 'Live tracking is ready.'
+        ? 'Live tracking is ready. Keep your full body in frame.'
         : 'After recording, confirm that you met the skill goal to count the session.';
     } catch (error) {
       if (current !== set) return;
@@ -195,15 +140,13 @@ const sessionCamera = (() => {
     if (set.recorder.state !== 'recording') return;
     if (preview.readyState >= 2 && preview.currentTime !== set.videoTime && now - set.lastFrame >= 90) {
       set.videoTime = preview.currentTime;
-      if (now - set.lastFrame > 500) {
-        set.holdStart = null;
-        set.phase = '';
-      }
+
       set.lastFrame = now;
-      const unit = set.node.id === 'plank' ? ' s' : ' reps';
+      const unit = ' ' + set.movement.unit;
       try {
         const result = set.tracker.detectForVideo(preview, now);
-        const cue = sample(set, result, now, preview.videoWidth / preview.videoHeight);
+        const cue = set.movement.update(result, now, preview.videoWidth / preview.videoHeight);
+        set.score = set.movement.score();
         status.textContent = set.score + '/' + set.target + unit + ' · ' + cue;
       } catch {
         status.textContent = 'Tracking stopped. Finish to keep the clip, then retry for skill credit.';
@@ -266,16 +209,23 @@ const sessionCamera = (() => {
       const seconds = Math.round((Date.now() - set.startedAt) / 1000);
       const clip = new Blob(chunks, {type: set.recorder.mimeType || chunks[0]?.type});
       if (!clip.size || seconds < 2) throw new Error('Record at least two seconds to save a clip.');
-      const passed = set.target ? set.score >= set.target : confirm('Did you complete this skill goal in the recording?');
+      const reached = set.score >= set.target;
+      const minimum = set.movement.unit === 's'
+        ? set.target * set.movement.sides
+        : Math.max(2, Math.ceil(set.target * set.movement.sides * 0.75));
+      const passed = set.movement.review
+        ? seconds >= minimum && confirm('Review the tracked result: ' + set.score + '/' + set.target + ' ' +
+          set.movement.unit + '. Did you complete the listed goal in this recording?')
+        : reached;
       const entry = {
         id: crypto.randomUUID(), owner: set.owner, title: set.node.name,
         date: Date.now(), seconds, blob: clip, score: set.score, target: set.target,
-        unit: set.node.id === 'plank' ? 's' : 'reps'
+        unit: set.movement.unit
       };
       await clips('readwrite', store => store.add(entry));
       const credited = passed && set.credit();
-      status.textContent = credited ? 'Clip saved to Log. Session counted toward mastery.'
-        : 'Clip saved to Log.' + (set.target && !passed ? ' The tracked goal was not reached.' : '');
+      status.textContent = credited ? (set.node.id.startsWith('quest:') ? 'Quest completed. +15 XP. Clip saved to Log.' : 'Clip saved to Log. Session counted toward mastery.')
+        : 'Clip saved to Log.' + (passed ? '' : ' No credit was added for this recording.');
     } catch (error) {
       status.textContent = error.name === 'QuotaExceededError'
         ? 'Device storage is full. Remove a clip from Log and try again.'

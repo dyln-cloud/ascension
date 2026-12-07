@@ -74,6 +74,9 @@
     .list{display:grid;gap:10px}
     .quest{padding:14px;border-radius:14px;background:linear-gradient(180deg,#1a1a24,#111119);border:1px solid #2b2b3a}
     .save-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .account-form{display:grid;gap:8px}
+    .account-form label{display:grid;gap:4px}
+    .account-form input{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--text);font:inherit}
     .small{font-size:12px}
     [hidden]{display:none !important}
     @keyframes spin{from{transform:rotateY(0deg) rotateX(6deg)}to{transform:rotateY(360deg) rotateX(6deg)}}
@@ -131,6 +134,24 @@
 
     <section id="profile" hidden>
       <div class="panel">
+        <h2>ASCEND account</h2>
+        <form id="accountForm" class="account-form">
+          <label>Username <input id="accountUsername" autocomplete="username" autocapitalize="none" spellcheck="false" required minlength="3" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" title="Use 3–24 letters, numbers, or underscores"></label>
+          <label>Password <input id="accountPassword" type="password" autocomplete="current-password" required minlength="10" maxlength="72"></label>
+          <div class="save-actions">
+            <button class="cta" type="submit" value="signin">Sign in</button>
+            <button class="ghost" type="submit" value="signup">Create account</button>
+          </div>
+          <p class="foot">Use at least 10 characters. Keep your password somewhere safe. Email recovery is unavailable.</p>
+        </form>
+        <div id="cloudControls" class="save-actions" hidden>
+          <button id="cloudSave" class="cta">Save to cloud</button>
+          <button id="cloudLoad" class="ghost">Load cloud save</button>
+          <button id="accountSignOut" class="ghost">Sign out</button>
+        </div>
+        <p id="accountMessage" role="status" class="small muted"></p>
+      </div>
+      <div class="panel">
         <h2>Your profile</h2>
         <p id="record"></p>
         <div class="pill" id="storageState" role="status" hidden>Saving blocked. Generate a backup to keep your progress.</div>
@@ -148,5 +169,6 @@
     <p class="foot">Custom game benchmarks, not universal training standards. I kept the unlock tests challenging by design. Use controlled form, secure equipment, and safe exits. Don’t force advanced skills through pain.</p>
   </main>
   <script src="app.js"></script>
+  <script src="account.js"></script>
 </body>
 </html>

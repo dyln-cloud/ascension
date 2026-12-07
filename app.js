@@ -66,6 +66,7 @@ const SAVE_KEY = 'ascend-v2-save';
 const $ = id => document.getElementById(id);
 
 const blankState = () => ({done:[], passes:{}, quests:[]});
+let activeSaveKey = SAVE_KEY;
 let state = load();
 let branch = 'push';
 let selected = 'incline';
@@ -73,7 +74,7 @@ let full = false;
 
 function load(){
   try{
-    const raw = localStorage.getItem(SAVE_KEY);
+    const raw = localStorage.getItem(activeSaveKey);
     return raw ? validate(JSON.parse(raw)) : blankState();
   }catch(e){
     return blankState();
@@ -81,7 +82,7 @@ function load(){
 }
 function persist(){
   try{
-    localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+    localStorage.setItem(activeSaveKey, JSON.stringify(state));
     $('storageState').hidden = true;
   }catch(e){
     $('storageState').hidden = false;
@@ -411,6 +412,15 @@ function render(reset=true){
   renderDetail();
   drawMap(reset);
   renderQuests();
+}
+
+function switchPlayer(userId, initialProgress){
+  activeSaveKey = userId ? SAVE_KEY + ':' + userId : SAVE_KEY;
+  state = initialProgress ? validate(initialProgress) : load();
+  $('backup').value = '';
+  $('message').textContent = '';
+  persist();
+  render(true);
 }
 
 $('toggle').onclick = ()=>{ full = !full; render(true); };

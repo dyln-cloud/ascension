@@ -280,7 +280,7 @@ function drawMap(reset){
     const mid = (a.y+b.y)/2;
     path.setAttribute('d',`M ${a.x} ${a.y} C ${a.x} ${mid}, ${b.x} ${mid}, ${b.x} ${b.y}`);
     path.setAttribute('fill','none');
-    path.setAttribute('stroke',lit ? '#f0cb84' : ready ? '#50cdb2' : '#2d3140');
+    path.setAttribute('stroke',lit ? 'var(--chrome-light)' : ready ? '#50cdb2' : '#2d3140');
     path.setAttribute('stroke-width', lit ? 4 : ready ? 3 : 2);
     svg.appendChild(path);
   };
@@ -434,6 +434,19 @@ function render(reset=true){
 }
 
 $('toggle').onclick = ()=>{ full = !full; render(true); };
+const logo = document.querySelector('.logo-spin');
+const logoFront = logo.querySelector('.logo-front');
+const logoEdges = document.createDocumentFragment();
+for (let layer = -13; layer <= 13; layer++) {
+  const edge = logoFront.cloneNode();
+  edge.alt = '';
+  edge.className = 'logo-edge';
+  edge.style.setProperty('--depth', (layer * 0.8) + 'px');
+  edge.style.setProperty('--edge-light', 0.3 + 0.25 * Math.abs(layer) / 13);
+  logoEdges.appendChild(edge);
+}
+logo.prepend(logoEdges);
+
 wireTabs();
 wireProfile();
 persist();

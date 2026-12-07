@@ -21,39 +21,42 @@
       --line:#2a2a38;
       --text:#f4f0eb;
       --muted:#9a97a6;
-      --gold:#d4aa5f;
-      --gold2:#f0cb84;
+      --chrome:#76b5ed;
+      --chrome-light:#bcddfa;
       --red:#aa2f2f;
       --mint:#50cdb2;
-      --glow:0 0 30px rgba(240,203,132,.12), 0 0 60px rgba(80,205,178,.05);
+      --glow:0 0 30px rgba(143,195,241,.12), 0 0 60px rgba(80,205,178,.05);
     }
     *{box-sizing:border-box}
     html,body{margin:0;padding:0;background:radial-gradient(circle at top,#1b1b24 0,#0a0a0d 38%,#050507 100%);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
     body{min-height:100vh}
     main{max-width:950px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 14px calc(24px + env(safe-area-inset-bottom))}
     .header{display:grid;justify-items:center;padding:8px 0 12px}
-    .logo{width:min(100%,640px);margin:0;perspective:1000px;mix-blend-mode:screen}
+    .logo{width:min(90%,550px);margin:0;perspective:900px}
     .logo-spin{display:grid;transform-style:preserve-3d;animation:spin 7s linear infinite}
-    .logo-spin img{grid-area:1/1;display:block;width:100%;height:auto;backface-visibility:hidden}
-    .logo-back{transform:rotateY(180deg)}
+    .logo-spin img{grid-area:1/1;display:block;width:100%;height:auto}
+    .logo-front,.logo-back{-webkit-backface-visibility:hidden;backface-visibility:hidden}
+    .logo-front{transform:translateZ(11px)}
+    .logo-back{transform:translateZ(-11px) rotateY(180deg) scaleX(-1)}
+    .logo-edge{transform:translateZ(var(--depth));filter:brightness(var(--edge-light))}
     @media (prefers-reduced-motion:reduce){.logo-spin{animation:none}}
     .install-card,.panel{background:linear-gradient(180deg,rgba(22,22,30,.98),rgba(14,14,20,.98));border:1px solid var(--line);border-radius:18px;box-shadow:var(--glow)}
     .install-card{padding:14px 16px;margin:6px 0 14px}
-    .install-card strong{display:block;color:#f0cb84;margin-bottom:6px}
+    .install-card strong{display:block;color:var(--chrome-light);margin-bottom:6px}
     .install-card p{margin:0 0 8px;color:#d3cfdb;line-height:1.45}
     .panel{padding:16px;margin:12px 0}
     .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
     .stat{background:linear-gradient(180deg,#1b1b24,#111118);border:1px solid #2d2d3d;border-radius:14px;padding:12px 8px;text-align:center}
-    .stat b{display:block;font-size:26px;color:var(--gold2)}
+    .stat b{display:block;font-size:26px;color:var(--chrome-light)}
     .stat small{color:var(--muted);letter-spacing:1px}
     .meter{height:10px;background:#23232e;border-radius:999px;overflow:hidden;margin:12px 0 8px;border:1px solid #323242}
-    .meter i{display:block;height:100%;background:linear-gradient(90deg,#a13030,#f0cb84 54%,#50cdb2);width:0;transition:width .3s ease}
+    .meter i{display:block;height:100%;background:linear-gradient(90deg,#326398,var(--chrome-light) 54%,#50cdb2);width:0;transition:width .3s ease}
     .row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
     .muted{color:var(--muted)}
     .tabs,.branches{display:flex;flex-wrap:wrap;gap:8px}
     button{appearance:none;border:1px solid #373748;background:#171721;color:var(--text);padding:12px 14px;border-radius:14px;font:inherit;font-weight:700;cursor:pointer}
-    button.active{border-color:var(--gold);color:#f0cb84;box-shadow:0 0 0 1px rgba(240,203,132,.14) inset}
-    button.cta{background:linear-gradient(180deg,#f0cb84,#c28b43);color:#170f07;border:none}
+    button.active{border-color:var(--chrome);color:var(--chrome-light);box-shadow:0 0 0 1px rgba(143,195,241,.14) inset}
+    button.cta{background:linear-gradient(180deg,var(--chrome-light),#659fda);color:#081625;border:none}
     button.ghost{background:#111118}
     button:disabled{opacity:.45;cursor:default}
     .tabs button{flex:1}
@@ -64,14 +67,14 @@
     .node{position:absolute;transform:translate(-50%,-50%);width:112px;height:104px;border-radius:44%;border:2px solid #4b4c59;background:radial-gradient(circle at 30% 25%,#1e1f29 0,#11131a 65%,#0b0c10 100%);box-shadow:inset 0 0 0 4px #171821;color:#8f95a5;font-size:12px;padding:5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center}
     .node .gem{font-size:18px;line-height:1}
     .node.available{border-color:var(--mint);color:#e4fff8;box-shadow:0 0 16px rgba(80,205,178,.18), inset 0 0 0 4px #19322d}
-    .node.mastered{border-color:var(--gold2);color:#fff0d0;background:radial-gradient(circle at 30% 25%,#403122 0,#1d1a1b 65%,#0d0d11 100%);box-shadow:0 0 16px rgba(240,203,132,.22), inset 0 0 0 4px #4c4030}
-    .node.selected{outline:2px solid #f0cb84;outline-offset:3px}
-    .tag{display:inline-block;color:#f0cb84;font-weight:800;letter-spacing:1px;font-size:12px;margin-bottom:4px}
+    .node.mastered{border-color:var(--chrome-light);color:#ecf7ff;background:radial-gradient(circle at 30% 25%,#233b55 0,#182637 65%,#0d0d11 100%);box-shadow:0 0 16px rgba(143,195,241,.22), inset 0 0 0 4px #324f6d}
+    .node.selected{outline:2px solid var(--chrome-light);outline-offset:3px}
+    .tag{display:inline-block;color:var(--chrome-light);font-weight:800;letter-spacing:1px;font-size:12px;margin-bottom:4px}
     h2,h3{margin:6px 0 10px}
     p{line-height:1.5}
     textarea{width:100%;min-height:90px;background:#0e0f14;color:#fff;border:1px solid #373748;border-radius:12px;padding:10px;font:inherit}
     .foot{font-size:12px;color:var(--muted);line-height:1.45}
-    .pill{display:inline-flex;align-items:center;gap:8px;padding:8px 10px;border-radius:999px;background:#101017;border:1px solid #292939;color:#ccc4b6;font-size:12px}
+    .pill{display:inline-flex;align-items:center;gap:8px;padding:8px 10px;border-radius:999px;background:#101017;border:1px solid #292939;color:#c4d2e1;font-size:12px}
     .list{display:grid;gap:10px}
     .quest{padding:14px;border-radius:14px;background:linear-gradient(180deg,#1a1a24,#111119);border:1px solid #2b2b3a}
     .save-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -89,7 +92,7 @@
     <header class="header">
       <h1 class="logo">
         <span class="logo-spin">
-          <img src="ascend-chrome.png" alt="ASCEND" width="2172" height="724">
+          <img class="logo-front" src="ascend-chrome.png" alt="ASCEND" width="2172" height="724">
           <img class="logo-back" src="ascend-chrome.png" alt="" width="2172" height="724">
         </span>
       </h1>
@@ -129,7 +132,7 @@
         <button id="toggle" class="ghost">Full tree</button>
       </div>
       <div class="viewport" id="viewport"><div class="map" id="map"></div></div>
-      <p class="foot">Gold = mastered · Mint = available · Gray = locked. Tap a node to see its quest.</p>
+      <p class="foot">Chrome blue = mastered · Mint = available · Gray = locked. Tap a node to see its quest.</p>
     </section>
 
     <section id="quests" hidden>

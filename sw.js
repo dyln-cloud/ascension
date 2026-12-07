@@ -1,4 +1,4 @@
-const CACHE = 'ascend-v2-chrome-transparent';
+const CACHE = 'ascend-v2-clean-profile';
 const ASSETS = ['./','./index.html','./app.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./ascend-chrome-transparent.png'];
 
 self.addEventListener('install', event => {

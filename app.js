@@ -82,9 +82,9 @@ function load(){
 function persist(){
   try{
     localStorage.setItem(SAVE_KEY, JSON.stringify(state));
-    $('storageState').textContent = 'Local save active';
+    $('storageState').hidden = true;
   }catch(e){
-    $('storageState').textContent = 'Saving blocked — use backups';
+    $('storageState').hidden = false;
   }
 }
 function validate(data){
@@ -354,25 +354,6 @@ function nextAvailable(){
   return nodes.find(n=>stateOf(n)==='available');
 }
 
-function renderInstallHint(){
-  const hint = $('installHint');
-  const status = $('installStatus');
-  const standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
-  const ua = navigator.userAgent || '';
-  const isiPhone = /iPhone|iPad|iPod/i.test(ua);
-  if(standalone){
-    hint.hidden = true;
-    return;
-  }
-  if(isiPhone){
-    hint.hidden = false;
-    status.textContent = location.hostname.includes('github.io') ? 'You are on a web-app friendly URL.' : 'You may need to open the live GitHub Pages URL first.';
-  }else{
-    hint.hidden = false;
-    status.textContent = 'If you want home-screen install on iPhone, use Safari on the live site URL.';
-  }
-}
-
 function wireTabs(){
   document.querySelectorAll('[data-tab]').forEach(btn=>{
     btn.onclick = ()=>{
@@ -430,7 +411,6 @@ function render(reset=true){
   renderDetail();
   drawMap(reset);
   renderQuests();
-  renderInstallHint();
 }
 
 $('toggle').onclick = ()=>{ full = !full; render(true); };

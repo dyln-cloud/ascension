@@ -40,11 +40,7 @@
     .logo-back{transform:translateZ(-11px) rotateY(180deg) scaleX(-1)}
     .logo-edge{transform:translateZ(var(--depth));filter:brightness(var(--edge-light))}
     @media (prefers-reduced-motion:reduce){.logo-spin{animation:none}}
-    .install-card,.panel{background:linear-gradient(180deg,rgba(22,22,30,.98),rgba(14,14,20,.98));border:1px solid var(--line);border-radius:18px;box-shadow:var(--glow)}
-    .install-card{padding:14px 16px;margin:6px 0 14px}
-    .install-card strong{display:block;color:var(--chrome-light);margin-bottom:6px}
-    .install-card p{margin:0 0 8px;color:#d3cfdb;line-height:1.45}
-    .panel{padding:16px;margin:12px 0}
+    .panel{padding:16px;margin:12px 0;background:linear-gradient(180deg,rgba(22,22,30,.98),rgba(14,14,20,.98));border:1px solid var(--line);border-radius:18px;box-shadow:var(--glow)}
     .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
     .stat{background:linear-gradient(180deg,#1b1b24,#111118);border:1px solid #2d2d3d;border-radius:14px;padding:12px 8px;text-align:center}
     .stat b{display:block;font-size:26px;color:var(--chrome-light)}
@@ -98,12 +94,6 @@
       </h1>
     </header>
 
-    <section class="install-card" id="installHint" hidden>
-      <strong>Install ASCEND on your iPhone</strong>
-      <p>Open this site in <b>Safari</b>, tap <b>Share</b>, then choose <b>Add to Home Screen</b>. If that option is missing, make sure you are on the live GitHub Pages URL and not inside the GitHub app.</p>
-      <div class="small muted" id="installStatus"></div>
-    </section>
-
     <section class="panel">
       <div class="stats">
         <div class="stat"><b id="level">1</b><small>LEVEL</small></div>
@@ -143,8 +133,7 @@
       <div class="panel">
         <h2>Your profile</h2>
         <p id="record"></p>
-        <div class="pill" id="storageState">Local save active</div>
-        <p class="foot">Progress saves on this device using browser storage. Export a backup before clearing Safari data or switching phones.</p>
+        <div class="pill" id="storageState" role="status" hidden>Saving blocked. Generate a backup to keep your progress.</div>
         <textarea id="backup" aria-label="Backup code" placeholder="Your save code will appear here"></textarea>
         <div class="save-actions">
           <button id="export" class="ghost">Generate backup</button>

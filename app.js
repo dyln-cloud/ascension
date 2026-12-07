@@ -108,7 +108,7 @@ function today(){
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 }
 function streak(){
-  return state.quests.length;
+  return new Set(state.quests.map(claim => claim.split(':')[0])).size;
 }
 function completedXp(){
   const skillXp = nodes.filter(n=>state.done.includes(n.id)).reduce((sum,n)=>sum+n.xp,0);
@@ -201,7 +201,7 @@ function renderDetail(){
 
   const recordBtn = document.createElement('button');
   recordBtn.className = 'ghost';
-  recordBtn.textContent = mode==='locked' ? 'Prerequisites required' : 'Record good session';
+  recordBtn.textContent = mode==='locked' ? 'Prerequisites required' : 'Record session';
   recordBtn.disabled = mode==='locked' || mode==='mastered';
   recordBtn.onclick = ()=>{
     state.passes[node.id] = Math.min(2, (state.passes[node.id]||0)+1);
@@ -323,36 +323,83 @@ function drawMap(reset){
   }
 }
 
+const dailyQuestPool = [
+  ['incline-push', 'Incline push-ups', 'Do 2 sets of 8 incline push-ups on a stable raised surface.'],
+  ['push', 'Push-ups', 'Do 2 sets of 6 controlled push-ups. Use an incline if needed.'],
+  ['wall-push', 'Wall push-ups', 'Do 2 sets of 12 slow wall push-ups.'],
+  ['scap-push', 'Scapular push-ups', 'Do 2 sets of 8. Keep your elbows straight as your shoulder blades move.'],
+  ['plank', 'High plank', 'Accumulate 40 seconds in a high plank. Split it into shorter holds as needed.'],
+  ['side-plank', 'Side plank', 'Hold a side plank for 15 seconds per side. Start with bent knees if needed.'],
+  ['bird-dog', 'Bird dogs', 'Do 8 slow bird dogs per side. Pause for a second on each rep.'],
+  ['dead-bug', 'Dead bugs', 'Do 8 dead bugs per side with your lower back steady.'],
+  ['hollow', 'Hollow hold', 'Accumulate 30 seconds of hollow holds. Bend your knees if needed.'],
+  ['reverse-crunch', 'Reverse crunches', 'Do 2 sets of 8 slow reverse crunches.'],
+  ['squat', 'Bodyweight squats', 'Do 2 sets of 12 bodyweight squats to a comfortable depth.'],
+  ['split-squat', 'Split squats', 'Do 8 controlled split squats on each leg. Use support for balance if needed.'],
+  ['reverse-lunge', 'Reverse lunges', 'Do 8 reverse lunges per leg at a comfortable depth.'],
+  ['wall-sit', 'Wall sit', 'Accumulate 45 seconds in a wall sit at a comfortable depth.'],
+  ['bridge', 'Glute bridges', 'Do 2 sets of 12 glute bridges. Pause briefly at the top of each rep.'],
+  ['calf-raise', 'Calf raises', 'Do 2 sets of 15 calf raises. Hold a wall for balance.'],
+  ['step-up', 'Step-ups', 'Do 8 step-ups per leg on a low, stable step.'],
+  ['balance', 'Single-leg balance', 'Balance for 30 seconds per leg. Stand near a wall for support.'],
+  ['hang', 'Bar hang', 'Accumulate 30 seconds of hanging from a secure bar. Keep your feet supported if needed.'],
+  ['scap-pull', 'Scapular pulls', 'Do 2 sets of 5 scapular pulls on a secure bar. Use foot support if needed.'],
+  ['wrist', 'Wrist mobility', 'Spend 2 minutes on gentle wrist circles and comfortable wrist rocks.'],
+  ['ankle', 'Ankle mobility', 'Do 10 slow knee-to-wall ankle rocks per side with your heel down.'],
+  ['hip', 'Hip switches', 'Do 10 slow seated 90/90 hip switches through a comfortable range.'],
+  ['shoulder', 'Wall slides', 'Do 2 sets of 8 wall slides through a comfortable shoulder range.'],
+  ['walk', 'Recovery walk', 'Take a 10-minute easy walk.']
+];
+
+function questsForDay(day){
+  // Shuffle a copy with a date seed so reloads and other devices see the same rotation.
+  let seed = Number(day.replaceAll('-', ''));
+  const rotation = [...dailyQuestPool];
+  for(let i = rotation.length - 1; i > 0; i--){
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    const j = Math.floor(seed / 4294967296 * (i + 1));
+    [rotation[i], rotation[j]] = [rotation[j], rotation[i]];
+  }
+  return rotation.slice(0, 5);
+}
+
 function renderQuests(){
   const wrap = $('questbox');
-  wrap.innerHTML = '';
-  const todayDone = state.quests.includes(today());
+  const day = today();
+  const quests = questsForDay(day);
+  const claimed = quests.filter(([id]) => state.quests.includes(day + ':' + id)).length;
+  const heading = document.createElement('h2');
+  heading.textContent = 'Daily quests';
+  const summary = document.createElement('p');
+  summary.className = 'small muted';
+  summary.textContent = claimed + ' / ' + quests.length + ' completed today · 15 XP each';
+  wrap.replaceChildren(heading, summary);
 
-  const h = document.createElement('h2');
-  h.textContent = 'Daily quest';
-  const q1 = document.createElement('div');
-  q1.className = 'quest';
-  q1.innerHTML = `<strong>The climb never stops</strong><p class="small">Do one honest training, mobility, or recovery session today. Rest days count if you intentionally recover.</p><p class="small muted">Reward: +15 XP</p>`;
-  const claim = document.createElement('button');
-  claim.className = 'cta';
-  claim.textContent = todayDone ? 'Quest already claimed today' : 'Claim daily quest';
-  claim.disabled = todayDone;
-  claim.onclick = ()=>{
-    state.quests.push(today());
-    state.quests = [...new Set(state.quests)];
-    persist();
-    render(false);
-  };
-  q1.appendChild(claim);
-
-  const q2 = document.createElement('div');
-  q2.className = 'quest';
-  q2.innerHTML = `<strong>Current focus</strong><p class="small">Your next available unlock is <b>${nextAvailable()?.name || 'everything mastered'}</b>.</p><p class="small muted">Tip: record 2 good sessions before unlocking a skill.</p>`;
-
-  wrap.append(h,q1,q2);
-}
-function nextAvailable(){
-  return nodes.find(n=>stateOf(n)==='available');
+  for(const [id, title, task] of quests){
+    const key = day + ':' + id;
+    const card = document.createElement('div');
+    card.className = 'quest';
+    const name = document.createElement('strong');
+    name.textContent = title;
+    const instructions = document.createElement('p');
+    instructions.className = 'small';
+    instructions.textContent = task;
+    const claim = document.createElement('button');
+    claim.className = 'cta';
+    claim.disabled = state.quests.includes(key);
+    claim.textContent = claim.disabled ? 'Completed' : 'Complete quest · +15 XP';
+    claim.onclick = () => {
+      if(today() !== day || state.quests.includes(key)){
+        renderQuests();
+        return;
+      }
+      state.quests.push(key);
+      persist();
+      render(false);
+    };
+    card.append(name, instructions, claim);
+    wrap.appendChild(card);
+  }
 }
 
 function wireTabs(){

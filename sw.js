@@ -1,4 +1,4 @@
-const CACHE = 'ascend-v2-accounts';
+const CACHE = 'ascend-v2-daily-quests';
 const ASSETS = ['./','./index.html','./app.js','./account.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./ascend-chrome-transparent.png'];
 
 self.addEventListener('install', event => {

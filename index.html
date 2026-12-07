@@ -83,6 +83,9 @@
     .install-dialog::backdrop{background:rgb(0 0 0 / 65%)}
     .camera-dialog{width:min(620px,calc(100% - 24px))}
     .camera-preview,.session-video{display:block;width:100%;max-height:45vh;background:#000;border-radius:12px}
+    .camera-stage{position:relative}
+    .camera-counter{position:absolute;inset:10px auto auto 10px;padding:6px 12px;border:1px solid var(--chrome);border-radius:10px;background:#081625;color:var(--chrome-light);font-size:clamp(18px,5vw,30px);font-weight:800;font-variant-numeric:tabular-nums}
+    .camera-counter.hit{border-color:var(--mint);color:var(--mint)}
     .camera-actions{margin-top:12px}
     @keyframes spin{from{transform:rotateY(0deg) rotateX(6deg)}to{transform:rotateY(360deg) rotateX(6deg)}}
     @media (max-width:650px){
@@ -182,7 +185,10 @@
   <dialog id="cameraDialog" class="install-dialog camera-dialog" aria-labelledby="cameraTitle">
     <h2 id="cameraTitle">Record session</h2>
     <p id="cameraInstructions" class="small"></p>
-    <video id="cameraPreview" class="camera-preview" autoplay muted playsinline></video>
+    <div class="camera-stage">
+      <video id="cameraPreview" class="camera-preview" autoplay muted playsinline></video>
+      <output id="cameraCounter" class="camera-counter" aria-label="Tracked progress" aria-live="off" hidden></output>
+    </div>
     <p id="cameraStatus" role="status" class="small muted"></p>
     <div class="row camera-actions">
       <button id="cameraStart" class="cta" disabled>Start recording</button>

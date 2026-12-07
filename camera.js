@@ -3,6 +3,7 @@ const sessionCamera = (() => {
   const dialog = element('cameraDialog');
   const preview = element('cameraPreview');
   const status = element('cameraStatus');
+  const counter = element('cameraCounter');
   const start = element('cameraStart');
   const stop = element('cameraStop');
   const log = element('sessionLog');
@@ -80,6 +81,11 @@ const sessionCamera = (() => {
     if (dialog.open) dialog.close();
   }
 
+  function updateCounter(set) {
+    counter.value = set.score + ' / ' + set.target + ' ' + set.movement.unit;
+    counter.classList.toggle('hit', set.score >= set.target);
+  }
+
   async function open(node, owner, credit) {
     if (current) return;
     const movement = movementTracking.create(node.id);
@@ -88,6 +94,7 @@ const sessionCamera = (() => {
     start.disabled = true;
     start.hidden = false;
     stop.hidden = true;
+    counter.hidden = true;
     element('cameraCancel').disabled = false;
     element('cameraTitle').textContent = 'Record ' + node.name;
     element('cameraInstructions').textContent = node.goal + ' Place your phone where it can see your full body from the side.';
@@ -138,19 +145,23 @@ const sessionCamera = (() => {
 
   function track(set, now) {
     if (set.recorder.state !== 'recording') return;
-    if (preview.readyState >= 2 && preview.currentTime !== set.videoTime && now - set.lastFrame >= 90) {
+    if (preview.readyState >= 2 && preview.currentTime !== set.videoTime && now - set.lastFrame >= 70) {
       set.videoTime = preview.currentTime;
 
       set.lastFrame = now;
-      const unit = ' ' + set.movement.unit;
       try {
         const result = set.tracker.detectForVideo(preview, now);
         const cue = set.movement.update(result, now, preview.videoWidth / preview.videoHeight);
-        set.score = set.movement.score();
-        status.textContent = set.score + '/' + set.target + unit + ' · ' + cue;
+        const score = set.movement.score();
+        if (score !== set.score) {
+          set.score = score;
+          updateCounter(set);
+        }
+        if (status.textContent !== cue) status.textContent = cue;
       } catch {
         status.textContent = 'Tracking stopped. Finish to keep the clip, then retry for skill credit.';
         set.score = 0;
+        counter.hidden = true;
         return;
       }
     }
@@ -181,6 +192,8 @@ const sessionCamera = (() => {
       start.hidden = true;
       stop.hidden = false;
       status.textContent = 'Recording…';
+      counter.hidden = false;
+      updateCounter(set);
       if (set.tracker) set.frame = requestAnimationFrame(time => track(set, time));
       set.timer = setTimeout(() => stop.click(), maxSeconds * 1000);
     } catch {
@@ -213,7 +226,8 @@ const sessionCamera = (() => {
       const minimum = set.movement.unit === 's'
         ? set.target * set.movement.sides
         : Math.max(2, Math.ceil(set.target * set.movement.sides * 0.75));
-      const passed = set.movement.review
+      const needsReview = set.movement.review || (set.node.id === 'pushup' && !reached);
+      const passed = needsReview
         ? seconds >= minimum && confirm('Review the tracked result: ' + set.score + '/' + set.target + ' ' +
           set.movement.unit + '. Did you complete the listed goal in this recording?')
         : reached;

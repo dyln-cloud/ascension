@@ -1,4 +1,4 @@
-const CACHE = 'ascend-v2-quest-recording';
+const CACHE = 'ascend-v2-rep-counter';
 const ASSETS = ['./','./index.html','./app.js','./movement.js','./camera.js','./account.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./ascend-chrome-transparent.png'];
 
 self.addEventListener('install', event => {

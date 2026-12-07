@@ -11,7 +11,7 @@ const nodes=[
   N('diamond','push','Diamond Push-Up',75,['pushup'],'12 controlled reps.'),
   N('archer','push','Archer Push-Up',125,['diamond'],'6 reps per side.'),
   N('onearm','push','One-Arm Push-Up',300,['archer'],'3 clean reps per arm.'),
-  N('lean','planche','Planche Lean',75,['pushup'],'20-second hold with straight elbows and protracted shoulders.'),
+  N('lean','planche','Planche Lean',75,['pushup'],'Lean forward over your hands for 20 seconds with straight elbows and your shoulder blades spread. This builds toward a planche, where your hands support your body and your feet leave the floor.'),
   N('tuckplanche','planche','Tuck Planche',125,['lean'],'10-second hold.'),
   N('advplanche','planche','Advanced Tuck Planche',175,['tuckplanche'],'10-second hold.'),
   N('straddleplanche','planche','Straddle Planche',250,['advplanche'],'5-second hold.'),
@@ -252,6 +252,7 @@ function drawMap(reset){
   const container = $('map');
   const viewport = $('viewport');
   const prevScroll = viewport.scrollLeft;
+  const prevScrollTop = viewport.scrollTop;
   container.innerHTML = '';
   const list = full ? nodes : path(branch);
   const maxTier = Math.max(...list.map(tier));
@@ -331,9 +332,12 @@ function drawMap(reset){
   $('toggle').textContent = full ? 'Focus path' : 'Full tree';
 
   if(reset){
-    viewport.scrollLeft = full ? Math.max(0,width/2-viewport.clientWidth/2) : 0;
+    const target = positions[selected];
+    viewport.scrollLeft = target ? target.x - viewport.clientWidth/2 : 0;
+    viewport.scrollTop = target ? target.y - viewport.clientHeight/2 : 0;
   }else{
     viewport.scrollLeft = prevScroll;
+    viewport.scrollTop = prevScrollTop;
   }
 }
 
@@ -493,7 +497,11 @@ function switchPlayer(userId, initialProgress){
   if(!$('sessions').hidden) sessionCamera.renderLog(activeSaveKey);
 }
 
-$('toggle').onclick = ()=>{ full = !full; render(true); };
+$('toggle').onclick = ()=>{
+  if(full) branch = by[selected].g;
+  full = !full;
+  render(true);
+};
 const logo = document.querySelector('.logo-spin');
 const logoFront = logo.querySelector('.logo-front');
 const logoEdges = document.createDocumentFragment();

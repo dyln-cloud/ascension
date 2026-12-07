@@ -59,7 +59,10 @@ const movementTracking = (() => {
     const w = shoulder.y-wrist.y, h = (hip.y-shoulder.y)/f;
     const phases = (top,bottom) => top ? 'top' : bottom ? 'bottom' : '';
     switch(kind) {
-      case 'push': return straight && flat ? phases(arm>=155,arm<=100) : 'invalid';
+      case 'push':
+        // Use torso angle and elbow travel. Feet and the far arm are often obscured in a side view.
+        if (Math.abs(shoulder.y-hip.y)>f*.83 || wrist.y<shoulder.y-f*.1) return 'invalid';
+        return phases(arm>=140,arm<=118);
       case 'inclinePush': return straight && Math.abs(shoulder.x-ankle.x)>f*.85 ? phases(arm>=155,arm<=105) : 'invalid';
       case 'wallPush': return straight && Math.abs(wrist.x-shoulder.x)>f*.15 ? phases(arm>=150,arm<=115) : 'invalid';
       case 'pike': return hipAngle<130 && wrist.y>shoulder.y ? phases(arm>=155,arm<=100) : 'invalid';
@@ -131,24 +134,31 @@ const movementTracking = (() => {
       ...config, score,
       update(result, now, aspect) {
         const points = result.landmarks?.[0];
-        if (at === null || now-at>500) channels.forEach(reset);
+        if (at === null || now-at>(config.kind==='push' ? 650 : 500)) channels.forEach(reset);
         at = now;
         if (!points) {
-          channels.forEach(reset);
+          channels.forEach(channel=>{
+            if(config.kind!=='push' || now-channel.last>650) reset(channel);
+          });
           return 'Step back until your full body is visible.';
         }
         const sides = ids.map(side=>side.map(i=>({...points[i],x:points[i].x*aspect})));
-        const visibility = sides.map(side=>Math.min(...side.slice(0,6).map(p=>p.visibility ?? 0)));
+        const landmarks = config.kind==='push' ? [0,1,2,3] : [0,1,2,3,4,5];
+        const visibility = sides.map(side=>Math.min(...landmarks.map(i=>side[i].visibility ?? 0)));
         const requiresBoth = config.sides===2 || config.kind==='march' || config.kind==='hipSwitch';
-        const order = config.sides===2 ? [0,1] : [visibility[0]>=visibility[1] ? 0 : 1];
+        const threshold = config.kind==='push' ? .4 : .5;
+        const bestSide = visibility[0]>=visibility[1] ? 0 : 1;
+        const preferredSide = config.kind==='push' && lastVisibleSide!==null && visibility[lastVisibleSide]>=threshold
+          ? lastVisibleSide : bestSide;
+        const order = config.sides===2 ? [0,1] : [preferredSide];
         if(config.sides===1 && config.unit==='reps' && lastVisibleSide!==order[0]) reset(channels[0]);
         lastVisibleSide = order[0];
         for(let i=0;i<order.length;i++){
           const side = order[i], channel = channels[i];
           const feetRequired = config.kind==='calf' || config.kind==='ankle';
-          if ((requiresBoth ? Math.min(...visibility) : visibility[side]) < .5 ||
+          if ((requiresBoth ? Math.min(...visibility) : visibility[side]) < threshold ||
               (feetRequired && sides[side].slice(6).some(p=>p.visibility<.5))){
-            reset(channel);
+            if(config.kind!=='push' || now-channel.last>650) reset(channel);
             continue;
           }
           const length = distance(sides[side][0],sides[side][3]);
@@ -157,6 +167,7 @@ const movementTracking = (() => {
             continue;
           }
           const phase = classify(config.kind,sides[side],sides[1-side],length);
+          if (config.kind==='push' && phase!=='invalid') channel.last=now;
           if(config.unit==='s'){
             if(phase===true){
               if(channel.at===null) channel.at=now;
@@ -165,7 +176,7 @@ const movementTracking = (() => {
               channel.score=Math.max(channel.score,Math.floor((config.accumulate ? channel.total : now-channel.at)/1000));
             }else reset(channel);
           }else if(phase==='invalid'){
-            reset(channel);
+            if(config.kind!=='push' || now-channel.last>650) reset(channel);
           }else if(config.kind==='dragonNegative'){
             if(phase==='top' && channel.phase!=='top'){
               channel.phase='top';

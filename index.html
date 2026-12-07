@@ -1,3 +1,184 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#090e16"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><title>ASCENSION</title><style>
-:root{color-scheme:dark;--bg:#090e16;--panel:#121d28;--gold:#eac674;--mint:#60dfbf;--muted:#96a7b6}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#18332e,var(--bg) 420px);color:#f0f5f4;font:15px system-ui,sans-serif}main{max-width:850px;margin:auto;padding:20px 16px calc(30px + env(safe-area-inset-bottom));padding-top:calc(20px + env(safe-area-inset-top))}header{text-align:center;padding:16px 0}h1{font-size:36px;letter-spacing:5px;margin:4px 0;color:var(--gold)}h2{margin:5px 0 10px}p{line-height:1.55}small,.muted{color:var(--muted)}button,input,textarea,select{font:inherit}button{cursor:pointer;touch-action:manipulation;color:inherit;background:var(--panel);border:1px solid #334752;border-radius:12px;padding:12px}button:disabled{opacity:.45;cursor:default}button.active{color:var(--mint);border-color:var(--mint)}.panel{background:var(--panel);border:1px solid #2a3c48;border-radius:16px;padding:16px;margin:12px 0}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}.stats b{display:block;color:var(--gold);font-size:25px}.meter{height:8px;background:#2b3944;border-radius:10px;overflow:hidden;margin:12px 0}.meter i{display:block;background:var(--mint);height:100%}.row{display:flex;align-items:center;justify-content:space-between;gap:8px}.tabs,.branches{display:flex;flex-wrap:wrap;gap:6px}.tabs button{flex:1}.branches button{flex:1 0 28%;font-size:13px}.action{background:var(--mint);color:#08251e;font-weight:800;border:0;width:100%;margin-top:8px}.secondary{width:100%;margin-top:8px}.viewport{overflow:auto;max-height:70vh;border:1px solid #284b47;border-radius:16px;background:radial-gradient(ellipse at bottom,#153e36,#090e16 65%);margin-top:12px}.map{position:relative;margin:auto;isolation:isolate}.map svg{position:absolute;inset:0;z-index:-1;pointer-events:none}.node{position:absolute;transform:translate(-50%,-50%);width:102px;height:96px;border-radius:46%;border:2px solid #475460;background:#101923;color:#8f9ca7;box-shadow:inset 0 0 0 4px #19232d;font-size:12px;padding:5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}.node.available{border-color:var(--mint);color:#e4fff6;box-shadow:0 0 14px #48bd9940,inset 0 0 0 4px #1e413b}.node.mastered{border-color:var(--gold);color:#fff1c7;background:#23463f;box-shadow:0 0 14px #eac67455,inset 0 0 0 4px #6e6040}.node.selected{outline:2px solid white;outline-offset:3px}.node .gem{color:inherit;font-size:17px}textarea,input,select{width:100%;background:#0b141c;color:white;border:1px solid #3a4d59;border-radius:8px;padding:10px}textarea{min-height:90px}label{display:block;margin:10px 0 4px}.history{padding:10px 0;border-bottom:1px solid #2d3e49}.tag{color:var(--gold);font-weight:700}.error{color:#ffb1a4}.foot{font-size:12px;color:var(--muted)}[hidden]{display:none!important}
-</style></head><body><main><header><small>◆ TRAIN · MASTER · ASCEND ◆</small><h1>ASCENSION</h1><small>CALISTHENICS RPG</small></header><section class="panel"><div class="stats"><div><b id="level">1</b><small>LEVEL</small></div><div><b id="xp">0</b><small>XP</small></div><div><b id="count">0/52</b><small>SKILLS</small></div></div><div class="meter"><i id="bar"></i></div><div class="row"><small id="rank"></small><small id="next"></small></div></section><nav class="tabs" id="tabs"><button data-tab="skills" class="active">Skills</button><button data-tab="quests">Quests</button><button data-tab="log">Log</button><button data-tab="save">Profile</button></nav><section id="skills"><div class="panel"><small>CHOOSE YOUR PATH</small><div class="branches" id="branches"></div></div><div class="panel" id="detail"></div><div class="row"><strong id="maptitle"></strong><button id="toggle">Full tree</button></div><div class="viewport" id="viewport"><div class="map" id="map"></div></div><p class="foot">◆ Gold: mastered · ◇ Mint: available · Gray: locked. Scroll to explore; start at the bottom.</p></section><section id="quests" hidden><div class="panel" id="questbox"></div></section><section id="log" hidden><div class="panel"><h2>Training log</h2><form id="logform"><label for="exercise">Exercise</label><input id="exercise" required maxlength="100" placeholder="Pull-ups"><label for="result">Sets, reps, hold time or notes</label><textarea id="result" required maxlength="1000"></textarea><button class="action">Log session</button></form></div><div class="panel" id="history"></div></section><section id="save" hidden><div class="panel"><h2>Your character</h2><p id="record"></p><p>Progress stays on this device. Export a backup before clearing browser data or switching phones.</p><textarea id="backup" aria-label="Save code"></textarea><button class="secondary" id="export">Generate save code</button><button class="secondary" id="copy">Copy code</button><button class="secondary" id="restore">Restore code</button><p id="message" role="status"></p></div></section><p class="foot">Custom game benchmarks, not universal training standards. Claim tests only after controlled, pain-free performance. Use secure equipment, safe exits and coaching for advanced inversions and lever skills. Rest when needed; quests never require training through pain.</p></main><script src="app.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#08080b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="ASCEND">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>ASCEND</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <style>
+    :root{
+      color-scheme:dark;
+      --bg:#08080b;
+      --bg2:#0f0f15;
+      --panel:#15151d;
+      --panel2:#101018;
+      --line:#2a2a38;
+      --text:#f4f0eb;
+      --muted:#9a97a6;
+      --gold:#d4aa5f;
+      --gold2:#f0cb84;
+      --red:#aa2f2f;
+      --mint:#50cdb2;
+      --glow:0 0 30px rgba(240,203,132,.12), 0 0 60px rgba(80,205,178,.05);
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;background:radial-gradient(circle at top,#1b1b24 0,#0a0a0d 38%,#050507 100%);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+    body{min-height:100vh}
+    main{max-width:950px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 14px calc(24px + env(safe-area-inset-bottom))}
+    .header{display:grid;justify-items:center;text-align:center;gap:10px;padding:8px 0 12px}
+    .logo-wrap{perspective:1000px;height:128px;display:grid;place-items:center}
+    .logo-spin{width:118px;height:118px;border-radius:50%;position:relative;transform-style:preserve-3d;animation:spin 7s linear infinite;filter:drop-shadow(0 12px 24px rgba(0,0,0,.45)) drop-shadow(0 0 20px rgba(212,170,95,.12))}
+    .logo-face,.logo-back{position:absolute;inset:0;border-radius:50%;display:grid;place-items:center;padding:10px;text-align:center;font-weight:900;letter-spacing:2px;text-transform:uppercase}
+    .logo-face{
+      background:radial-gradient(circle at 30% 25%,#2a2a36 0,#14141c 45%,#09090d 100%);
+      border:2px solid #816234;
+      box-shadow:inset 0 0 0 2px rgba(240,203,132,.18), inset 0 0 25px rgba(255,255,255,.04), 0 0 24px rgba(212,170,95,.15);
+      color:#f5deb0;
+    }
+    .logo-face::before,.logo-back::before{
+      content:"";position:absolute;inset:8px;border-radius:50%;border:1px solid rgba(240,203,132,.18);
+    }
+    .logo-face::after,.logo-back::after{
+      content:"";position:absolute;inset:-5px;border-radius:50%;background:conic-gradient(from 0deg, rgba(240,203,132,.0), rgba(240,203,132,.14), rgba(170,47,47,.24), rgba(240,203,132,.12), rgba(240,203,132,0));filter:blur(8px);z-index:-1;
+    }
+    .logo-back{
+      transform:rotateY(180deg);
+      background:radial-gradient(circle at 30% 25%,#221a14 0,#120f12 50%,#09090d 100%);
+      border:2px solid #6d512a;
+      color:#d4aa5f;
+    }
+    .logo-text{font-size:24px;line-height:.9;text-shadow:2px 0 0 #341212,-2px 0 0 #341212,0 2px 0 #000,0 0 12px rgba(212,170,95,.16);transform:rotate(-7deg) skew(-8deg)}
+    .logo-text span{display:block;font-size:12px;letter-spacing:4px;color:#f0cb84;opacity:.85;margin-top:6px;transform:rotate(4deg)}
+    .title{font-size:42px;font-weight:1000;letter-spacing:3px;line-height:.9;margin:0;text-transform:uppercase;color:#f5e7c7;text-shadow:0 4px 0 #1c1313,0 10px 22px rgba(0,0,0,.55);transform:rotate(-2deg) skew(-5deg)}
+    .title .slash{color:#aa2f2f;display:inline-block;transform:rotate(12deg)}
+    .subtitle{font-size:13px;letter-spacing:3px;text-transform:uppercase;color:var(--muted)}
+    .install-card,.panel{background:linear-gradient(180deg,rgba(22,22,30,.98),rgba(14,14,20,.98));border:1px solid var(--line);border-radius:18px;box-shadow:var(--glow)}
+    .install-card{padding:14px 16px;margin:6px 0 14px}
+    .install-card strong{display:block;color:#f0cb84;margin-bottom:6px}
+    .install-card p{margin:0 0 8px;color:#d3cfdb;line-height:1.45}
+    .panel{padding:16px;margin:12px 0}
+    .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+    .stat{background:linear-gradient(180deg,#1b1b24,#111118);border:1px solid #2d2d3d;border-radius:14px;padding:12px 8px;text-align:center}
+    .stat b{display:block;font-size:26px;color:var(--gold2)}
+    .stat small{color:var(--muted);letter-spacing:1px}
+    .meter{height:10px;background:#23232e;border-radius:999px;overflow:hidden;margin:12px 0 8px;border:1px solid #323242}
+    .meter i{display:block;height:100%;background:linear-gradient(90deg,#a13030,#f0cb84 54%,#50cdb2);width:0;transition:width .3s ease}
+    .row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+    .muted{color:var(--muted)}
+    .tabs,.branches{display:flex;flex-wrap:wrap;gap:8px}
+    button{appearance:none;border:1px solid #373748;background:#171721;color:var(--text);padding:12px 14px;border-radius:14px;font:inherit;font-weight:700;cursor:pointer}
+    button.active{border-color:var(--gold);color:#f0cb84;box-shadow:0 0 0 1px rgba(240,203,132,.14) inset}
+    button.cta{background:linear-gradient(180deg,#f0cb84,#c28b43);color:#170f07;border:none}
+    button.ghost{background:#111118}
+    button:disabled{opacity:.45;cursor:default}
+    .tabs button{flex:1}
+    .branches button{flex:1 0 30%;font-size:13px}
+    .viewport{overflow:auto;max-height:72vh;border:1px solid #2a2a38;border-radius:18px;background:radial-gradient(circle at 50% 100%,#1b3a34 0,#101117 32%,#070709 75%);padding:4px}
+    .map{position:relative;margin:auto;isolation:isolate}
+    .map svg{position:absolute;inset:0;z-index:-1;pointer-events:none}
+    .node{position:absolute;transform:translate(-50%,-50%);width:112px;height:104px;border-radius:44%;border:2px solid #4b4c59;background:radial-gradient(circle at 30% 25%,#1e1f29 0,#11131a 65%,#0b0c10 100%);box-shadow:inset 0 0 0 4px #171821;color:#8f95a5;font-size:12px;padding:5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center}
+    .node .gem{font-size:18px;line-height:1}
+    .node.available{border-color:var(--mint);color:#e4fff8;box-shadow:0 0 16px rgba(80,205,178,.18), inset 0 0 0 4px #19322d}
+    .node.mastered{border-color:var(--gold2);color:#fff0d0;background:radial-gradient(circle at 30% 25%,#403122 0,#1d1a1b 65%,#0d0d11 100%);box-shadow:0 0 16px rgba(240,203,132,.22), inset 0 0 0 4px #4c4030}
+    .node.selected{outline:2px solid #f0cb84;outline-offset:3px}
+    .tag{display:inline-block;color:#f0cb84;font-weight:800;letter-spacing:1px;font-size:12px;margin-bottom:4px}
+    h2,h3{margin:6px 0 10px}
+    p{line-height:1.5}
+    textarea{width:100%;min-height:90px;background:#0e0f14;color:#fff;border:1px solid #373748;border-radius:12px;padding:10px;font:inherit}
+    .foot{font-size:12px;color:var(--muted);line-height:1.45}
+    .pill{display:inline-flex;align-items:center;gap:8px;padding:8px 10px;border-radius:999px;background:#101017;border:1px solid #292939;color:#ccc4b6;font-size:12px}
+    .list{display:grid;gap:10px}
+    .quest{padding:14px;border-radius:14px;background:linear-gradient(180deg,#1a1a24,#111119);border:1px solid #2b2b3a}
+    .save-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .small{font-size:12px}
+    [hidden]{display:none !important}
+    @keyframes spin{from{transform:rotateY(0deg) rotateX(6deg)}to{transform:rotateY(360deg) rotateX(6deg)}}
+    @media (max-width:650px){
+      .title{font-size:34px}
+      .stats{grid-template-columns:repeat(2,1fr)}
+      .branches button{flex:1 0 45%}
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="header">
+      <div class="logo-wrap">
+        <div class="logo-spin" aria-hidden="true">
+          <div class="logo-face"><div class="logo-text">ASCEND<span>RPG</span></div></div>
+          <div class="logo-back"><div class="logo-text">ASCEND<span>RPG</span></div></div>
+        </div>
+      </div>
+      <h1 class="title">ASCE<span class="slash">/</span>ND</h1>
+      <div class="subtitle">Dark calisthenics progression system</div>
+    </header>
+
+    <section class="install-card" id="installHint" hidden>
+      <strong>Install ASCEND on your iPhone</strong>
+      <p>Open this site in <b>Safari</b>, tap <b>Share</b>, then choose <b>Add to Home Screen</b>. If that option is missing, make sure you are on the live GitHub Pages URL and not inside the GitHub app.</p>
+      <div class="small muted" id="installStatus"></div>
+    </section>
+
+    <section class="panel">
+      <div class="stats">
+        <div class="stat"><b id="level">1</b><small>LEVEL</small></div>
+        <div class="stat"><b id="xp">0</b><small>XP</small></div>
+        <div class="stat"><b id="count">0/52</b><small>SKILLS</small></div>
+        <div class="stat"><b id="streak">0</b><small>QUEST DAYS</small></div>
+      </div>
+      <div class="meter"><i id="bar"></i></div>
+      <div class="row"><small id="rank" class="muted"></small><small id="next" class="muted"></small></div>
+    </section>
+
+    <nav class="tabs" id="tabs">
+      <button data-tab="skills" class="active">Skills</button>
+      <button data-tab="quests">Quests</button>
+      <button data-tab="profile">Profile</button>
+    </nav>
+
+    <section id="skills">
+      <div class="panel">
+        <small class="muted">CHOOSE YOUR PATH</small>
+        <div class="branches" id="branches"></div>
+      </div>
+      <div class="panel" id="detail"></div>
+      <div class="row">
+        <strong id="maptitle">Push</strong>
+        <button id="toggle" class="ghost">Full tree</button>
+      </div>
+      <div class="viewport" id="viewport"><div class="map" id="map"></div></div>
+      <p class="foot">Gold = mastered · Mint = available · Gray = locked. Tap a node to see its quest.</p>
+    </section>
+
+    <section id="quests" hidden>
+      <div class="panel list" id="questbox"></div>
+    </section>
+
+    <section id="profile" hidden>
+      <div class="panel">
+        <h2>Your profile</h2>
+        <p id="record"></p>
+        <div class="pill" id="storageState">Local save active</div>
+        <p class="foot">Progress saves on this device using browser storage. Export a backup before clearing Safari data or switching phones.</p>
+        <textarea id="backup" aria-label="Backup code" placeholder="Your save code will appear here"></textarea>
+        <div class="save-actions">
+          <button id="export" class="ghost">Generate backup</button>
+          <button id="copy" class="ghost">Copy backup</button>
+          <button id="restore" class="cta">Restore backup</button>
+          <button id="reset" class="ghost">Reset progress</button>
+        </div>
+        <p id="message" class="small muted"></p>
+      </div>
+    </section>
+
+    <p class="foot">Custom game benchmarks, not universal training standards. I kept the unlock tests challenging by design. Use controlled form, secure equipment, and safe exits. Don’t force advanced skills through pain.</p>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

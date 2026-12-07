@@ -81,6 +81,9 @@
     [hidden]{display:none !important}
     .install-dialog{width:min(420px,calc(100% - 32px));padding:22px;border:1px solid var(--line);border-radius:18px;background:var(--panel);color:var(--text)}
     .install-dialog::backdrop{background:rgb(0 0 0 / 65%)}
+    .camera-dialog{width:min(620px,calc(100% - 24px))}
+    .camera-preview,.session-video{display:block;width:100%;max-height:45vh;background:#000;border-radius:12px}
+    .camera-actions{margin-top:12px}
     @keyframes spin{from{transform:rotateY(0deg) rotateX(6deg)}to{transform:rotateY(360deg) rotateX(6deg)}}
     @media (max-width:650px){
       .stats{grid-template-columns:repeat(2,1fr)}
@@ -113,6 +116,7 @@
     <nav class="tabs" id="tabs">
       <button data-tab="skills" class="active">Skills</button>
       <button data-tab="quests">Quests</button>
+      <button data-tab="sessions">Log</button>
       <button data-tab="profile">Profile</button>
     </nav>
 
@@ -132,6 +136,14 @@
 
     <section id="quests" hidden>
       <div class="panel list" id="questbox"></div>
+    </section>
+
+    <section id="sessions" hidden>
+      <div class="panel">
+        <h2>Session log</h2>
+        <p class="foot">Video clips are stored on this device. They aren’t included in cloud saves or backup codes.</p>
+        <div id="sessionLog" class="list"></div>
+      </div>
     </section>
 
     <section id="profile" hidden>
@@ -170,6 +182,17 @@
 
     <p class="foot">Custom game benchmarks, not universal training standards. I kept the unlock tests challenging by design. Use controlled form, secure equipment, and safe exits. Don’t force advanced skills through pain.</p>
   </main>
+  <dialog id="cameraDialog" class="install-dialog camera-dialog" aria-labelledby="cameraTitle">
+    <h2 id="cameraTitle">Record session</h2>
+    <p id="cameraInstructions" class="small"></p>
+    <video id="cameraPreview" class="camera-preview" autoplay muted playsinline></video>
+    <p id="cameraStatus" role="status" class="small muted"></p>
+    <div class="row camera-actions">
+      <button id="cameraStart" class="cta" disabled>Start recording</button>
+      <button id="cameraStop" class="cta" hidden>Finish recording</button>
+      <button id="cameraCancel" class="ghost">Close</button>
+    </div>
+  </dialog>
   <dialog id="installDialog" class="install-dialog" aria-labelledby="installTitle" aria-describedby="installSteps">
     <h2 id="installTitle">Add ASCEND to your Home Screen</h2>
     <p id="installSteps">In Safari, tap <strong>Share</strong>, choose <strong>Add to Home Screen</strong>, then tap <strong>Add</strong>.</p>
@@ -177,6 +200,7 @@
       <button class="cta" autofocus>Got it</button>
     </form>
   </dialog>
+  <script src="camera.js"></script>
   <script src="app.js"></script>
   <script src="account.js"></script>
 </body>

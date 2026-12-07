@@ -65,7 +65,7 @@ const totalSkillXp = nodes.reduce((sum,n)=>sum+n.xp,0);
 const SAVE_KEY = 'ascend-v2-save';
 const $ = id => document.getElementById(id);
 
-const blankState = () => ({done:[], passes:{}, quests:[]});
+const blankState = () => ({done:[], passes:{}, quests:[], sessionDays:{}});
 let activeSaveKey = SAVE_KEY;
 let state = load();
 let branch = 'push';
@@ -94,6 +94,11 @@ function validate(data){
   s.done = Array.isArray(data.done) ? [...new Set(data.done.filter(id=>by[id]))] : [];
   s.quests = Array.isArray(data.quests) ? [...new Set(data.quests.filter(x=>typeof x==='string'))] : [];
   s.passes = {};
+  if(data.sessionDays && typeof data.sessionDays === 'object'){
+    for(const [id, day] of Object.entries(data.sessionDays)){
+      if(Object.hasOwn(by, id) && typeof day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(day)) s.sessionDays[id] = day;
+    }
+  }
   if(data.passes && typeof data.passes==='object'){
     for(const [id,val] of Object.entries(data.passes)){
       if(by[id]) s.passes[id] = Math.max(0, Math.min(2, Number(val)||0));
@@ -202,11 +207,20 @@ function renderDetail(){
   const recordBtn = document.createElement('button');
   recordBtn.className = 'ghost';
   recordBtn.textContent = mode==='locked' ? 'Prerequisites required' : 'Record session';
-  recordBtn.disabled = mode==='locked' || mode==='mastered';
+  recordBtn.disabled = mode!=='available' || passes >= 2 || state.sessionDays[node.id] === today();
+  if(mode==='available' && passes < 2 && state.sessionDays[node.id] === today()) recordBtn.textContent = 'Session recorded today';
   recordBtn.onclick = ()=>{
-    state.passes[node.id] = Math.min(2, (state.passes[node.id]||0)+1);
-    persist();
-    render(false);
+    const owner = activeSaveKey;
+    sessionCamera.open(node, owner, () => {
+      const day = today();
+      if(owner !== activeSaveKey || stateOf(node) !== 'available' || (state.passes[node.id]||0) >= 2 ||
+          state.sessionDays[node.id] === day) return false;
+      state.passes[node.id] = (state.passes[node.id]||0) + 1;
+      state.sessionDays[node.id] = day;
+      persist();
+      render(false);
+      return true;
+    });
   };
 
   const unlockBtn = document.createElement('button');
@@ -406,7 +420,8 @@ function wireTabs(){
   document.querySelectorAll('[data-tab]').forEach(btn=>{
     btn.onclick = ()=>{
       document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active', b===btn));
-      ['skills','quests','profile'].forEach(id=>$(id).hidden = id !== btn.dataset.tab);
+      ['skills','quests','sessions','profile'].forEach(id=>$(id).hidden = id !== btn.dataset.tab);
+      sessionCamera.renderLog(btn.dataset.tab === 'sessions' ? activeSaveKey : null);
     };
   });
 }
@@ -485,6 +500,7 @@ function switchPlayer(userId, initialProgress){
   $('message').textContent = '';
   persist();
   render(true);
+  if(!$('sessions').hidden) sessionCamera.renderLog(activeSaveKey);
 }
 
 $('toggle').onclick = ()=>{ full = !full; render(true); };

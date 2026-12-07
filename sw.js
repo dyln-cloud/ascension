@@ -1,5 +1,5 @@
-const CACHE = 'ascend-v2-install-prompt';
-const ASSETS = ['./','./index.html','./app.js','./account.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./ascend-chrome-transparent.png'];
+const CACHE = 'ascend-v2-camera-sessions';
+const ASSETS = ['./','./index.html','./app.js','./camera.js','./account.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./ascend-chrome-transparent.png'];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting()));

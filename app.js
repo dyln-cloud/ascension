@@ -453,6 +453,23 @@ function registerSW(){
   }
 }
 
+function showInstallPromptOnce(){
+  const dialog = $('installDialog');
+  if(!/iPhone/i.test(navigator.userAgent) || navigator.standalone ||
+      matchMedia('(display-mode: standalone)').matches || typeof dialog.showModal !== 'function') return;
+
+  const key = 'ascend-install-prompt-shown';
+  try{
+    if(localStorage.getItem(key)) return;
+    // Record the impression before showing so reloads and dismissals cannot repeat it.
+    localStorage.setItem(key, '1');
+  }catch{
+    // Skip the prompt if the browser cannot remember that it was shown.
+    return;
+  }
+  dialog.showModal();
+}
+
 function render(reset=true){
   renderStats();
   renderBranches();
@@ -489,3 +506,4 @@ wireProfile();
 persist();
 render(true);
 registerSW();
+showInstallPromptOnce();

@@ -79,6 +79,8 @@
     .account-form input{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--text);font:inherit}
     .small{font-size:12px}
     [hidden]{display:none !important}
+    .install-dialog{width:min(420px,calc(100% - 32px));padding:22px;border:1px solid var(--line);border-radius:18px;background:var(--panel);color:var(--text)}
+    .install-dialog::backdrop{background:rgb(0 0 0 / 65%)}
     @keyframes spin{from{transform:rotateY(0deg) rotateX(6deg)}to{transform:rotateY(360deg) rotateX(6deg)}}
     @media (max-width:650px){
       .stats{grid-template-columns:repeat(2,1fr)}
@@ -168,6 +170,13 @@
 
     <p class="foot">Custom game benchmarks, not universal training standards. I kept the unlock tests challenging by design. Use controlled form, secure equipment, and safe exits. Don’t force advanced skills through pain.</p>
   </main>
+  <dialog id="installDialog" class="install-dialog" aria-labelledby="installTitle" aria-describedby="installSteps">
+    <h2 id="installTitle">Add ASCEND to your Home Screen</h2>
+    <p id="installSteps">In Safari, tap <strong>Share</strong>, choose <strong>Add to Home Screen</strong>, then tap <strong>Add</strong>.</p>
+    <form method="dialog">
+      <button class="cta" autofocus>Got it</button>
+    </form>
+  </dialog>
   <script src="app.js"></script>
   <script src="account.js"></script>
 </body>

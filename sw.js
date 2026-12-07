@@ -1,5 +1,5 @@
-const CACHE = 'ascend-v2-chrome-3d';
-const ASSETS = ['./','./index.html','./app.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./ascend-chrome.png'];
+const CACHE = 'ascend-v2-chrome-transparent';
+const ASSETS = ['./','./index.html','./app.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./ascend-chrome-transparent.png'];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting()));
